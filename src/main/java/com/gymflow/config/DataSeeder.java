@@ -13,7 +13,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -38,6 +40,8 @@ public class DataSeeder implements CommandLineRunner {
     private final PaymentRepository paymentRepository;
     private final AttendanceRepository attendanceRepository;
     private final PasswordEncoder passwordEncoder;
+    private final TransactionTemplate tx;
+    private final JdbcTemplate jdbc;
 
     @Value("${gymflow.admin.username:admin}")
     private String adminUsername;
@@ -55,7 +59,9 @@ public class DataSeeder implements CommandLineRunner {
                       SubscriptionRepository subscriptionRepository,
                       PaymentRepository paymentRepository,
                       AttendanceRepository attendanceRepository,
-                      PasswordEncoder passwordEncoder) {
+                      PasswordEncoder passwordEncoder,
+                      PlatformTransactionManager transactionManager,
+                      JdbcTemplate jdbc) {
         this.userRepository = userRepository;
         this.planRepository = planRepository;
         this.trainerRepository = trainerRepository;
@@ -64,24 +70,46 @@ public class DataSeeder implements CommandLineRunner {
         this.paymentRepository = paymentRepository;
         this.attendanceRepository = attendanceRepository;
         this.passwordEncoder = passwordEncoder;
+        this.tx = new TransactionTemplate(transactionManager);
+        this.jdbc = jdbc;
     }
 
+    /**
+     * Each step runs in its own transaction and never stops the app from starting. On serverless
+     * hosting several copies of the app can start at the same moment; if two of them try to create
+     * the same account, one simply logs a warning instead of crashing.
+     */
     @Override
-    @Transactional
     public void run(String... args) {
-        if (userRepository.count() == 0) {
-            userRepository.save(new AppUser(adminUsername, passwordEncoder.encode(adminPassword),
-                    "Gym Administrator", Role.ADMIN));
-            log.info("Created admin account '{}'", adminUsername);
-        }
+        // Databases created before the VIEWER role existed have a check rule that only allows
+        // ADMIN and STAFF. Remove it so Viewer accounts can be saved (no-op when it isn't there).
+        safely("role rule update", () ->
+                jdbc.execute("ALTER TABLE app_users DROP CONSTRAINT IF EXISTS app_users_role_check"));
+        safely("admin account", () -> {
+            if (userRepository.count() == 0) {
+                userRepository.save(new AppUser(adminUsername, passwordEncoder.encode(adminPassword),
+                        "Gym Administrator", Role.ADMIN));
+                log.info("Created admin account '{}'", adminUsername);
+            }
+        });
         if (seedDemoData) {
             // Demo logins are added if missing, so they also appear on an existing database.
-            createUserIfMissing("staff", "staff123", "Front Desk", Role.STAFF);
-            createUserIfMissing("demo", "demo123", "Demo Viewer", Role.VIEWER);
+            safely("staff demo account", () -> createUserIfMissing("staff", "staff123", "Front Desk", Role.STAFF));
+            safely("viewer demo account", () -> createUserIfMissing("demo", "demo123", "Demo Viewer", Role.VIEWER));
+            safely("demo data", () -> {
+                if (memberRepository.count() == 0) {
+                    seedDemo();
+                    log.info("Demo data created");
+                }
+            });
         }
-        if (seedDemoData && memberRepository.count() == 0) {
-            seedDemo();
-            log.info("Demo data created");
+    }
+
+    private void safely(String step, Runnable work) {
+        try {
+            tx.executeWithoutResult(status -> work.run());
+        } catch (RuntimeException ex) {
+            log.warn("Skipped {} during startup: {}", step, ex.getMessage());
         }
     }
 
