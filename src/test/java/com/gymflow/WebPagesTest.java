@@ -61,6 +61,39 @@ class WebPagesTest {
         mvc.perform(get("/plans/new")).andExpect(status().isForbidden());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/", "/members", "/members/1", "/payments", "/attendance", "/plans", "/trainers"})
+    @WithMockUser(username = "demo", roles = "VIEWER")
+    void viewerCanSeePages(String url) throws Exception {
+        mvc.perform(get(url)).andExpect(status().isOk());
+    }
+
+    @Test
+    void viewerCannotChangeAnything() throws Exception {
+        mvc.perform(post("/members").with(user("demo").roles("VIEWER")).with(csrf())
+                        .header("Referer", "http://localhost/members/new")
+                        .param("firstName", "Should")
+                        .param("lastName", "NotSave")
+                        .param("phone", "+1 555 1234")
+                        .param("status", "ACTIVE"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/members/new"));
+
+        mvc.perform(post("/members/1/delete").with(user("demo").roles("VIEWER")).with(csrf()))
+                .andExpect(redirectedUrl("/"));
+
+        mvc.perform(get("/members?q=NotSave").with(user("admin").roles("ADMIN")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("NotSave"))));
+    }
+
+    @Test
+    void viewerCannotUseOutsideRedirect() throws Exception {
+        mvc.perform(post("/payments/1/delete").with(user("demo").roles("VIEWER")).with(csrf())
+                        .header("Referer", "https://evil.example.com//phish"))
+                .andExpect(redirectedUrl("/"));
+    }
+
     @Test
     void unknownMemberShowsNotFound() throws Exception {
         mvc.perform(get("/members/999999").with(user("admin").roles("ADMIN")))

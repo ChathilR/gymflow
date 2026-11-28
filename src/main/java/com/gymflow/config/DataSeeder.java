@@ -73,14 +73,22 @@ public class DataSeeder implements CommandLineRunner {
             userRepository.save(new AppUser(adminUsername, passwordEncoder.encode(adminPassword),
                     "Gym Administrator", Role.ADMIN));
             log.info("Created admin account '{}'", adminUsername);
-            if (seedDemoData) {
-                userRepository.save(new AppUser("staff", passwordEncoder.encode("staff123"),
-                        "Front Desk", Role.STAFF));
-            }
+        }
+        if (seedDemoData) {
+            // Demo logins are added if missing, so they also appear on an existing database.
+            createUserIfMissing("staff", "staff123", "Front Desk", Role.STAFF);
+            createUserIfMissing("demo", "demo123", "Demo Viewer", Role.VIEWER);
         }
         if (seedDemoData && memberRepository.count() == 0) {
             seedDemo();
             log.info("Demo data created");
+        }
+    }
+
+    private void createUserIfMissing(String username, String password, String fullName, Role role) {
+        if (!userRepository.existsByUsername(username)) {
+            userRepository.save(new AppUser(username, passwordEncoder.encode(password), fullName, role));
+            log.info("Created demo account '{}'", username);
         }
     }
 

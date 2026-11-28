@@ -20,7 +20,7 @@ check members in and out, and see the state of the business on a dashboard.
 | **Payment records** | Record full or partial payments against a plan (or general payments), method (cash, card, bank transfer, online, other), reference numbers, overpayment protection, balance tracking (Paid / Partial / Unpaid), printable receipts, date-range and method filters with totals |
 | **Check-in desk** | Check in by member code or phone (works with barcode scanners), blocks members without an active plan, check out, visit duration, history by day |
 | **Trainers** | Manage trainers and see how many members each one has |
-| **Staff accounts** | Role-based access: **Admin** (manages plans, trainers, staff, can delete records) and **Staff** (front desk). Enable/disable accounts, reset passwords, change your own password |
+| **Staff accounts** | Role-based access: **Admin** (manages plans, trainers, staff, can delete records), **Staff** (front desk) and **Viewer** (read-only, ideal for a public demo login). Enable/disable accounts, reset passwords, change your own password |
 
 ## Tech stack
 
@@ -48,10 +48,11 @@ mvn spring-boot:run
 
 Open <http://localhost:8080> and sign in:
 
-| Role | Username | Password |
-|---|---|---|
-| Admin | `admin` | `admin123` |
-| Front desk | `staff` | `staff123` |
+| Role | Username | Password | Can do |
+|---|---|---|---|
+| Admin | `admin` | `admin123` | Everything |
+| Front desk | `staff` | `staff123` | Members, plans, payments, check-ins (no deleting) |
+| Viewer | `demo` | `demo123` | Look at every page, change nothing (for public demos) |
 
 Demo data (plans, trainers, 18 members, payments and visits) is created on first start.
 Data is kept in `./data/` (H2 file database). Delete that folder to start fresh.

@@ -9,8 +9,9 @@ public final class Enums {
     private Enums() {
     }
 
+    /** ADMIN: everything. STAFF: front desk. VIEWER: read-only (e.g. a public demo login). */
     public enum Role {
-        ADMIN, STAFF
+        ADMIN, STAFF, VIEWER
     }
 
     public enum Gender {

@@ -44,6 +44,7 @@
             <i class="bi bi-person-circle"></i>
             <span sec:authentication="name">user</span>
         </a>
+        <span sec:authorize="hasRole('VIEWER')" class="badge bg-warning text-dark" title="You can look around, but changes are disabled">Read-only</span>
         <form th:action="@{/logout}" method="post" class="m-0">
             <button type="submit" class="btn btn-sm btn-outline-light" title="Sign out">
                 <i class="bi bi-box-arrow-right"></i>
