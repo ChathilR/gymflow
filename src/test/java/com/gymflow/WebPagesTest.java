@@ -83,8 +83,7 @@ class WebPagesTest {
                 .andExpect(redirectedUrl("/"));
 
         mvc.perform(get("/members?q=NotSave").with(user("admin").roles("ADMIN")))
-                .andExpect(content().string(org.hamcrest.Matchers.not(
-                        org.hamcrest.Matchers.containsString("NotSave"))));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("No members match your search.")));
     }
 
     @Test
