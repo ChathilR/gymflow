@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Members')}"></head>
+<body>
+<div class="app d-flex">
+    <aside th:replace="~{fragments/layout :: sidebar('members')}"></aside>
+    <main class="content flex-grow-1">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h1 class="h3 page-title">Members</h1>
+                <div class="text-muted" th:text="${members.totalElements} + ' found'">0 found</div>
+            </div>
+            <a th:href="@{/members/new}" class="btn btn-accent"><i class="bi bi-person-plus"></i> New member</a>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <form th:action="@{/members}" method="get" class="row g-2 align-items-center">
+                    <div class="col-md-7">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                            <input type="search" name="q" th:value="${q}" class="form-control"
+                                   placeholder="Search by name, member code, phone or email">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="status" class="form-select">
+                            <option value="">All statuses</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${@fmt.label(s)}"
+                                    th:selected="${s == status}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-dark">Filter</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Code</th>
+                        <th>Phone</th>
+                        <th>Trainer</th>
+                        <th>Joined</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${members.content}">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="avatar" th:text="${m.initials}">AB</span>
+                                <div>
+                                    <a class="row-link" th:href="@{/members/{id}(id=${m.id})}" th:text="${m.fullName}">Name</a>
+                                    <div class="small text-muted" th:text="${m.email}"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><code th:text="${m.memberCode}">GF-00001</code></td>
+                        <td th:text="${m.phone}"></td>
+                        <td class="small" th:text="${m.trainer != null} ? ${m.trainer.fullName} : '-'"></td>
+                        <td class="small" th:text="${@fmt.date(m.joinDate)}"></td>
+                        <td><span class="badge badge-status" th:classappend="'status-' + ${m.status}"
+                                  th:text="${@fmt.label(m.status)}">Active</span></td>
+                    </tr>
+                    <tr th:if="${members.empty}">
+                        <td colspan="6" class="text-center text-muted py-5">
+                            No members match your search.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <nav th:if="${members.totalPages > 1}" class="mt-3">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${members.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/members(q=${q}, status=${status}, page=${members.number - 1})}">&laquo;</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, members.totalPages - 1)}"
+                    th:classappend="${i == members.number} ? 'active'">
+                    <a class="page-link" th:href="@{/members(q=${q}, status=${status}, page=${i})}" th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${members.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/members(q=${q}, status=${status}, page=${members.number + 1})}">&raquo;</a>
+                </li>
+            </ul>
+        </nav>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

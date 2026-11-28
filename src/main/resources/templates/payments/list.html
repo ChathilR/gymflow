@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Payments')}"></head>
+<body>
+<div class="app d-flex">
+    <aside th:replace="~{fragments/layout :: sidebar('payments')}"></aside>
+    <main class="content flex-grow-1">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h1 class="h3 page-title">Payments</h1>
+                <div class="text-muted small">Money received at the gym, as recorded by staff.</div>
+            </div>
+            <a th:href="@{/payments/new}" class="btn btn-success"><i class="bi bi-plus-circle"></i> Record payment</a>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <form th:action="@{/payments}" method="get" class="row g-2 align-items-end">
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label small">From</label>
+                        <input type="date" name="from" th:value="${from}" class="form-control">
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label small">To</label>
+                        <input type="date" name="to" th:value="${to}" class="form-control">
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <label class="form-label small">Method</label>
+                        <select name="method" class="form-select">
+                            <option value="">All methods</option>
+                            <option th:each="m : ${methods}" th:value="${m}" th:text="${@fmt.label(m)}"
+                                    th:selected="${m == method}"></option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6 col-md-3 d-grid">
+                        <button type="submit" class="btn btn-dark">Apply</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card stat-card mb-3">
+            <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <div class="stat-label" th:text="${@fmt.date(from)} + ' – ' + ${@fmt.date(to)}"></div>
+                    <div class="stat-value text-success" th:text="${@fmt.money(total)}">0</div>
+                </div>
+                <div class="text-muted" th:text="${payments.totalElements} + ' payments'"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                    <tr><th>Date</th><th>Member</th><th>For</th><th>Method</th><th>Reference</th>
+                        <th>Recorded by</th><th class="text-end">Amount</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${payments.content}">
+                        <td class="small" th:text="${@fmt.date(p.paymentDate)}"></td>
+                        <td><a class="row-link" th:href="@{/members/{id}(id=${p.member.id})}" th:text="${p.member.fullName}"></a>
+                            <div class="small text-muted" th:text="${p.member.memberCode}"></div></td>
+                        <td class="small" th:text="${p.subscription != null} ? ${p.subscription.plan.name} : 'General'"></td>
+                        <td class="small" th:text="${@fmt.label(p.method)}"></td>
+                        <td class="small text-muted" th:text="${p.reference} ?: '-'"></td>
+                        <td class="small text-muted" th:text="${p.recordedBy} ?: '-'"></td>
+                        <td class="text-end fw-semibold" th:text="${@fmt.money(p.amount)}"></td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/payments/{id}/receipt(id=${p.id})}" target="_blank" class="btn btn-sm btn-light"
+                               title="Receipt"><i class="bi bi-printer"></i></a>
+                            <form sec:authorize="hasRole('ADMIN')" th:action="@{/payments/{id}/delete(id=${p.id})}"
+                                  method="post" class="d-inline" data-confirm="Delete this payment record?">
+                                <button type="submit" class="btn btn-sm btn-light text-danger" title="Delete">
+                                    <i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${payments.empty}">
+                        <td colspan="8" class="text-center text-muted py-5">No payments in this period.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <nav th:if="${payments.totalPages > 1}" class="mt-3">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${payments.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/payments(from=${from}, to=${to}, method=${method}, page=${payments.number - 1})}">&laquo;</a>
+                </li>
+                <li class="page-item" th:each="i : ${#numbers.sequence(0, payments.totalPages - 1)}"
+                    th:classappend="${i == payments.number} ? 'active'">
+                    <a class="page-link" th:href="@{/payments(from=${from}, to=${to}, method=${method}, page=${i})}" th:text="${i + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${payments.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/payments(from=${from}, to=${to}, method=${method}, page=${payments.number + 1})}">&raquo;</a>
+                </li>
+            </ul>
+        </nav>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

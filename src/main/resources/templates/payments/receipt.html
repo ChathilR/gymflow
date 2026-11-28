@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Receipt')}"></head>
+<body>
+<div class="receipt shadow-sm">
+    <div class="d-flex justify-content-between align-items-start mb-4">
+        <div class="d-flex align-items-center gap-2">
+            <span class="brand-mark"><i class="bi bi-lightning-charge-fill"></i></span>
+            <div>
+                <div class="fw-bold" th:text="${gymName}">GymFlow Fitness</div>
+                <div class="small text-muted">Payment receipt</div>
+            </div>
+        </div>
+        <div class="text-end small">
+            <div class="fw-semibold" th:text="'No. ' + ${#numbers.formatInteger(payment.id, 6)}">No. 000001</div>
+            <div class="text-muted" th:text="${@fmt.date(payment.paymentDate)}"></div>
+        </div>
+    </div>
+
+    <table class="table table-sm mb-4">
+        <tr><th class="text-muted fw-normal">Received from</th>
+            <td class="text-end fw-semibold" th:text="${payment.member.fullName}"></td></tr>
+        <tr><th class="text-muted fw-normal">Member code</th>
+            <td class="text-end" th:text="${payment.member.memberCode}"></td></tr>
+        <tr><th class="text-muted fw-normal">For</th>
+            <td class="text-end" th:text="${payment.subscription != null}
+                ? ${payment.subscription.plan.name} + ' (' + ${@fmt.date(payment.subscription.startDate)} + ' – ' + ${@fmt.date(payment.subscription.endDate)} + ')'
+                : 'General payment'"></td></tr>
+        <tr><th class="text-muted fw-normal">Payment method</th>
+            <td class="text-end" th:text="${@fmt.label(payment.method)}"></td></tr>
+        <tr th:if="${payment.reference}"><th class="text-muted fw-normal">Reference</th>
+            <td class="text-end" th:text="${payment.reference}"></td></tr>
+        <tr th:if="${payment.subscription != null}"><th class="text-muted fw-normal">Remaining balance</th>
+            <td class="text-end" th:text="${@fmt.money(payment.subscription.balance)}"></td></tr>
+    </table>
+
+    <div class="d-flex justify-content-between align-items-center p-3 rounded bg-soft-green mb-4">
+        <span class="fw-semibold">Amount paid</span>
+        <span class="h4 fw-bold mb-0" th:text="${@fmt.money(payment.amount)}">$0.00</span>
+    </div>
+
+    <div class="small text-muted" th:text="'Recorded by ' + (${payment.recordedBy} ?: 'staff') + ' on ' + ${@fmt.dateTime(payment.createdAt)}"></div>
+
+    <div class="mt-4 d-flex gap-2 no-print">
+        <button type="button" class="btn btn-dark" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+        <a th:href="@{/members/{id}(id=${payment.member.id})}" class="btn btn-light">Back to member</a>
+    </div>
+</div>
+</body>
+</html>

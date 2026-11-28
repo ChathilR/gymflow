@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Trainers')}"></head>
+<body>
+<div class="app d-flex">
+    <aside th:replace="~{fragments/layout :: sidebar('trainers')}"></aside>
+    <main class="content flex-grow-1">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <h1 class="h3 page-title">Trainers</h1>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/trainers/new}" class="btn btn-accent">
+                <i class="bi bi-plus-circle"></i> New trainer</a>
+        </div>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Trainer</th><th>Specialization</th><th>Contact</th><th>Members</th><th>Status</th>
+                        <th sec:authorize="hasRole('ADMIN')"></th></tr></thead>
+                    <tbody>
+                    <tr th:each="t : ${trainers}">
+                        <td class="fw-semibold" th:text="${t.fullName}"></td>
+                        <td th:text="${t.specialization} ?: '-'"></td>
+                        <td class="small">
+                            <div th:text="${t.phone}"></div>
+                            <div class="text-muted" th:text="${t.email}"></div>
+                        </td>
+                        <td th:text="${memberCounts[t.id]}">0</td>
+                        <td><span class="badge badge-status" th:classappend="${t.active} ? 'status-ACTIVE' : 'status-INACTIVE'"
+                                  th:text="${t.active} ? 'Active' : 'Inactive'"></span></td>
+                        <td class="text-end text-nowrap" sec:authorize="hasRole('ADMIN')">
+                            <a th:href="@{/trainers/{id}/edit(id=${t.id})}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil"></i></a>
+                            <form th:action="@{/trainers/{id}/delete(id=${t.id})}" method="post" class="d-inline"
+                                  data-confirm="Delete this trainer? Their members will become unassigned.">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(trainers)}">
+                        <td colspan="6" class="text-center text-muted py-5">No trainers yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

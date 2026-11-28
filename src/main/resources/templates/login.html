@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign in')}"></head>
+<body>
+<div class="login-page d-flex align-items-center justify-content-center p-3">
+    <div class="card login-card shadow-lg">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <span class="brand-mark mb-2" style="width:52px;height:52px;font-size:1.5rem">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                </span>
+                <h1 class="h4 fw-bold mt-2 mb-0" th:text="${gymName}">GymFlow Fitness</h1>
+                <p class="text-muted small">Staff sign in</p>
+            </div>
+
+            <div th:if="${param.error}" class="alert alert-danger py-2 small">
+                Invalid username or password.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success py-2 small">
+                You have been signed out.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" id="username" name="username" class="form-control form-control-lg"
+                           autocomplete="username" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control form-control-lg"
+                           autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-accent btn-lg w-100">Sign in</button>
+            </form>
+
+            <div class="mt-4 p-3 bg-light rounded small text-muted">
+                <strong>Demo accounts</strong><br>
+                Admin: <code>admin</code> / <code>admin123</code><br>
+                Front desk: <code>staff</code> / <code>staff123</code>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

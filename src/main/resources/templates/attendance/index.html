@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Check-in desk')}"></head>
+<body>
+<div class="app d-flex">
+    <aside th:replace="~{fragments/layout :: sidebar('attendance')}"></aside>
+    <main class="content flex-grow-1">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h1 class="h3 page-title">Check-in desk</h1>
+                <div class="text-muted" th:text="${@fmt.date(day)}"></div>
+            </div>
+            <form th:action="@{/attendance}" method="get" class="d-flex gap-2">
+                <input type="date" name="date" th:value="${day}" class="form-control">
+                <button type="submit" class="btn btn-outline-dark">View</button>
+            </form>
+        </div>
+
+        <div class="card checkin-box mb-4" th:if="${isToday}">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3"><i class="bi bi-upc-scan me-2"></i>Check a member in</h2>
+                <form th:action="@{/attendance/check-in}" method="post" class="row g-2">
+                    <div class="col-md-9">
+                        <input type="text" name="query" class="form-control form-control-lg" autofocus autocomplete="off"
+                               placeholder="Scan or type member code (GF-00001) or phone number">
+                    </div>
+                    <div class="col-md-3 d-grid">
+                        <button type="submit" class="btn btn-accent btn-lg">Check in</button>
+                    </div>
+                </form>
+                <div class="small mt-2 text-white-50">Members need an active plan to check in.</div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body">
+                <div class="stat-label">Visits</div>
+                <div class="stat-value" th:text="${#lists.size(records)}">0</div>
+            </div></div></div>
+            <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body">
+                <div class="stat-label">Still in the gym</div>
+                <div class="stat-value text-success" th:text="${inGym}">0</div>
+            </div></div></div>
+        </div>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead><tr><th>Member</th><th>Check in</th><th>Check out</th><th>Duration</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="a : ${records}">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="avatar" th:text="${a.member.initials}"></span>
+                                <div>
+                                    <a class="row-link" th:href="@{/members/{id}(id=${a.member.id})}" th:text="${a.member.fullName}"></a>
+                                    <div class="small text-muted" th:text="${a.member.memberCode}"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="${@fmt.time(a.checkIn)}"></td>
+                        <td th:text="${@fmt.time(a.checkOut)}"></td>
+                        <td>
+                            <span th:if="${a.open}" class="badge badge-status status-ACTIVE">In gym</span>
+                            <span th:unless="${a.open}" th:text="${@fmt.duration(a.durationMinutes)}"></span>
+                        </td>
+                        <td class="text-end">
+                            <form th:if="${a.open}" th:action="@{/attendance/{id}/check-out(id=${a.id})}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-outline-dark">Check out</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(records)}">
+                        <td colspan="5" class="text-center text-muted py-5">No visits recorded for this day.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

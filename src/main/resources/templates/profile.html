@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My profile')}"></head>
+<body>
+<div class="app d-flex">
+    <aside th:replace="~{fragments/layout :: sidebar('profile')}"></aside>
+    <main class="content flex-grow-1">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <h1 class="h3 page-title mb-4">My profile</h1>
+
+        <div class="row g-3" style="max-width: 900px">
+            <div class="col-md-5">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="fw-bold fs-5" th:text="${user.fullName}"></div>
+                        <div class="text-muted" th:text="'@' + ${user.username}"></div>
+                        <span class="badge bg-dark mt-2" th:text="${@fmt.label(user.role)}"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <form th:action="@{/profile/password}" method="post" class="card">
+                    <div class="card-header">Change password</div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Current password</label>
+                            <input type="password" name="currentPassword" class="form-control" required autocomplete="current-password">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">New password</label>
+                            <input type="password" name="newPassword" class="form-control" minlength="6" required autocomplete="new-password">
+                        </div>
+                        <div>
+                            <label class="form-label">Confirm new password</label>
+                            <input type="password" name="confirmPassword" class="form-control" minlength="6" required autocomplete="new-password">
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white text-end">
+                        <button type="submit" class="btn btn-accent">Update password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

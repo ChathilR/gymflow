@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Plans')}"></head>
+<body>
+<div class="app d-flex">
+    <aside th:replace="~{fragments/layout :: sidebar('plans')}"></aside>
+    <main class="content flex-grow-1">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <h1 class="h3 page-title">Membership plans</h1>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/plans/new}" class="btn btn-accent">
+                <i class="bi bi-plus-circle"></i> New plan</a>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6 col-xl-4" th:each="p : ${plans}">
+                <div class="card h-100" th:classappend="${!p.active} ? 'opacity-50'">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h2 class="h5 fw-bold mb-0" th:text="${p.name}">Monthly</h2>
+                            <span class="badge badge-status" th:classappend="${p.active} ? 'status-ACTIVE' : 'status-INACTIVE'"
+                                  th:text="${p.active} ? 'Offered' : 'Not offered'"></span>
+                        </div>
+                        <div class="display-6 fw-bold my-2" th:text="${@fmt.money(p.price)}">$50</div>
+                        <div class="text-muted mb-2"
+                             th:text="${p.durationMonths} + (${p.durationMonths == 1} ? ' month' : ' months')"></div>
+                        <p class="small mb-0" th:text="${p.description}"></p>
+                    </div>
+                    <div class="card-footer bg-white d-flex gap-2" sec:authorize="hasRole('ADMIN')">
+                        <a th:href="@{/plans/{id}/edit(id=${p.id})}" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-pencil"></i> Edit</a>
+                        <form th:action="@{/plans/{id}/toggle(id=${p.id})}" method="post" class="m-0">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                    th:text="${p.active} ? 'Stop offering' : 'Offer again'"></button>
+                        </form>
+                        <form th:action="@{/plans/{id}/delete(id=${p.id})}" method="post" class="m-0 ms-auto"
+                              data-confirm="Delete this plan?">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(plans)}" class="col-12 text-center text-muted py-5">No plans yet.</div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

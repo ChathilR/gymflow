@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${member.fullName})}"></head>
+<body>
+<div class="app d-flex">
+    <aside th:replace="~{fragments/layout :: sidebar('members')}"></aside>
+    <main class="content flex-grow-1">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a th:href="@{/members}">Members</a></li>
+                <li class="breadcrumb-item active" th:text="${member.fullName}"></li>
+            </ol>
+        </nav>
+
+        <!-- Header -->
+        <div class="card mb-3">
+            <div class="card-body d-flex flex-wrap align-items-center gap-3">
+                <span class="avatar avatar-lg" th:text="${member.initials}">AB</span>
+                <div class="flex-grow-1">
+                    <h1 class="h4 fw-bold mb-1" th:text="${member.fullName}">Name</h1>
+                    <div class="text-muted small">
+                        <code th:text="${member.memberCode}"></code>
+                        · <span th:text="'Joined ' + ${@fmt.date(member.joinDate)}"></span>
+                        <span th:if="${member.trainer != null}" th:text="' · Trainer: ' + ${member.trainer.fullName}"></span>
+                    </div>
+                    <div class="mt-2 d-flex gap-2">
+                        <span class="badge badge-status" th:classappend="'status-' + ${member.status}"
+                              th:text="${@fmt.label(member.status)}"></span>
+                        <span th:if="${hasActivePlan}" class="badge badge-status status-ACTIVE">
+                            <i class="bi bi-check-circle"></i> Plan active</span>
+                        <span th:unless="${hasActivePlan}" class="badge badge-status status-EXPIRED">
+                            <i class="bi bi-x-circle"></i> No active plan</span>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <form th:action="@{/attendance/check-in}" method="post" class="m-0">
+                        <input type="hidden" name="memberId" th:value="${member.id}">
+                        <input type="hidden" name="returnTo" value="member">
+                        <button type="submit" class="btn btn-dark" th:disabled="${!hasActivePlan}">
+                            <i class="bi bi-door-open"></i> Check in</button>
+                    </form>
+                    <a th:href="@{/subscriptions/new(memberId=${member.id})}" class="btn btn-accent">
+                        <i class="bi bi-plus-circle"></i> Add / renew plan</a>
+                    <a th:href="@{/payments/new(memberId=${member.id})}" class="btn btn-success">
+                        <i class="bi bi-cash"></i> Record payment</a>
+                    <a th:href="@{/members/{id}/edit(id=${member.id})}" class="btn btn-outline-secondary">
+                        <i class="bi bi-pencil"></i> Edit</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body">
+                <div class="stat-label">Visits (30 days)</div>
+                <div class="stat-value" th:text="${visits30}">0</div>
+            </div></div></div>
+            <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body">
+                <div class="stat-label">Total paid</div>
+                <div class="stat-value text-success" th:text="${@fmt.money(totalPaid)}">0</div>
+            </div></div></div>
+            <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body">
+                <div class="stat-label">Balance due</div>
+                <div class="stat-value" th:classappend="${balanceDue.signum() > 0} ? 'text-danger'"
+                     th:text="${@fmt.money(balanceDue)}">0</div>
+            </div></div></div>
+            <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body">
+                <div class="stat-label">Age</div>
+                <div class="stat-value" th:text="${member.age} ?: '-'">-</div>
+            </div></div></div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-xl-8">
+                <!-- Subscriptions -->
+                <div class="card mb-3">
+                    <div class="card-header">Membership plans</div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead><tr><th>Plan</th><th>Period</th><th>Status</th><th class="text-end">Fee</th>
+                                <th class="text-end">Paid</th><th>Payment</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:each="s : ${subscriptions}">
+                                <td class="fw-semibold" th:text="${s.plan.name}"></td>
+                                <td class="small">
+                                    <span th:text="${@fmt.date(s.startDate)} + ' → ' + ${@fmt.date(s.endDate)}"></span>
+                                    <div th:if="${s.status.name() == 'ACTIVE'}" class="text-muted"
+                                         th:text="${s.daysRemaining} + ' days left'"></div>
+                                </td>
+                                <td><span class="badge badge-status" th:classappend="'status-' + ${s.status}"
+                                          th:text="${@fmt.label(s.status)}"></span></td>
+                                <td class="text-end" th:text="${@fmt.money(s.amount)}"></td>
+                                <td class="text-end" th:text="${@fmt.money(s.paidAmount)}"></td>
+                                <td><span class="badge badge-status" th:classappend="'status-' + ${s.paymentStatus}"
+                                          th:text="${@fmt.label(s.paymentStatus)}"></span></td>
+                                <td class="text-end text-nowrap">
+                                    <a th:if="${!s.cancelled and s.balance.signum() > 0}"
+                                       th:href="@{/payments/new(memberId=${member.id}, subscriptionId=${s.id})}"
+                                       class="btn btn-sm btn-outline-success">Record payment</a>
+                                    <form th:if="${!s.cancelled and s.status.name() != 'EXPIRED'}"
+                                          th:action="@{/subscriptions/{id}/cancel(id=${s.id})}" method="post"
+                                          class="d-inline" data-confirm="Cancel this subscription?">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Cancel">
+                                            <i class="bi bi-x-lg"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(subscriptions)}">
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    No plans yet.
+                                    <a th:href="@{/subscriptions/new(memberId=${member.id})}">Add the first plan</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Payments -->
+                <div class="card mb-3">
+                    <div class="card-header">Payment history</div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead><tr><th>Date</th><th>For</th><th>Method</th><th>Reference</th>
+                                <th class="text-end">Amount</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:each="p : ${payments}">
+                                <td class="small" th:text="${@fmt.date(p.paymentDate)}"></td>
+                                <td class="small" th:text="${p.subscription != null} ? ${p.subscription.plan.name} : 'General'"></td>
+                                <td class="small" th:text="${@fmt.label(p.method)}"></td>
+                                <td class="small text-muted" th:text="${p.reference} ?: '-'"></td>
+                                <td class="text-end fw-semibold" th:text="${@fmt.money(p.amount)}"></td>
+                                <td class="text-end">
+                                    <a th:href="@{/payments/{id}/receipt(id=${p.id})}" target="_blank"
+                                       class="btn btn-sm btn-light" title="Receipt"><i class="bi bi-printer"></i></a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(payments)}">
+                                <td colspan="6" class="text-center text-muted py-4">No payments recorded.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4">
+                <!-- Contact -->
+                <div class="card mb-3">
+                    <div class="card-header">Contact</div>
+                    <ul class="list-group list-group-flush small">
+                        <li class="list-group-item"><i class="bi bi-telephone me-2"></i><span th:text="${member.phone}"></span></li>
+                        <li class="list-group-item"><i class="bi bi-envelope me-2"></i><span th:text="${member.email} ?: '-'"></span></li>
+                        <li class="list-group-item"><i class="bi bi-geo-alt me-2"></i><span th:text="${member.address} ?: '-'"></span></li>
+                        <li class="list-group-item"><i class="bi bi-life-preserver me-2"></i><span th:text="${member.emergencyContact} ?: '-'"></span></li>
+                        <li class="list-group-item"><i class="bi bi-cake2 me-2"></i><span th:text="${@fmt.date(member.dateOfBirth)}"></span></li>
+                        <li th:if="${member.notes}" class="list-group-item"><i class="bi bi-sticky me-2"></i><span th:text="${member.notes}"></span></li>
+                    </ul>
+                </div>
+
+                <!-- Attendance -->
+                <div class="card mb-3">
+                    <div class="card-header">Recent visits</div>
+                    <ul class="list-group list-group-flush small">
+                        <li th:each="a : ${attendance}" class="list-group-item d-flex justify-content-between align-items-center">
+                            <span th:text="${@fmt.dateTime(a.checkIn)}"></span>
+                            <span th:if="${!a.open}" class="text-muted" th:text="${@fmt.duration(a.durationMinutes)}"></span>
+                            <form th:if="${a.open}" th:action="@{/attendance/{id}/check-out(id=${a.id})}" method="post" class="m-0">
+                                <input type="hidden" name="returnTo" value="member">
+                                <button type="submit" class="btn btn-sm btn-outline-dark">Check out</button>
+                            </form>
+                        </li>
+                        <li th:if="${#lists.isEmpty(attendance)}" class="list-group-item text-muted text-center py-3">No visits yet.</li>
+                    </ul>
+                </div>
+
+                <form sec:authorize="hasRole('ADMIN')" th:action="@{/members/{id}/delete(id=${member.id})}" method="post"
+                      data-confirm="Permanently delete this member, including their plans, payments and visits?">
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="bi bi-trash"></i> Delete member</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

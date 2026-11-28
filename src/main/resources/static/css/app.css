@@ -1,0 +1,235 @@
+:root {
+    --gf-accent: #f97316;
+    --gf-accent-dark: #ea580c;
+    --gf-sidebar: #111827;
+    --gf-bg: #f4f5f7;
+}
+
+body {
+    background: var(--gf-bg);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.app {
+    min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+    width: 240px;
+    background: var(--gf-sidebar);
+    color: #e5e7eb;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.sidebar .brand {
+    color: #fff;
+    font-size: 1.1rem;
+}
+
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--gf-accent);
+    color: #fff;
+}
+
+.sidebar .nav-link {
+    color: #cbd5e1;
+    border-radius: 8px;
+    padding: .55rem .75rem;
+}
+
+.sidebar .nav-link i {
+    width: 1.4rem;
+    display: inline-block;
+}
+
+.sidebar .nav-link:hover {
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+}
+
+.sidebar .nav-link.active {
+    background: var(--gf-accent);
+    color: #fff;
+}
+
+.user-chip {
+    color: #e5e7eb;
+}
+
+.user-chip:hover, .user-chip.active {
+    color: var(--gf-accent);
+}
+
+@media (max-width: 768px) {
+    .app {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+    }
+
+    .sidebar .nav {
+        flex-direction: row !important;
+        flex-wrap: wrap;
+    }
+}
+
+/* ---------- Content ---------- */
+.content {
+    padding: 2rem;
+    max-width: 1400px;
+}
+
+.page-title {
+    font-weight: 700;
+    margin-bottom: 0;
+}
+
+.card {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .06), 0 1px 2px rgba(16, 24, 40, .04);
+}
+
+.card-header {
+    background: transparent;
+    border-bottom: 1px solid #eef0f3;
+    font-weight: 600;
+}
+
+.stat-card .stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+.stat-card .stat-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.stat-card .stat-label {
+    color: #6b7280;
+    font-size: .85rem;
+}
+
+.bg-soft-orange { background: #ffedd5; color: #c2410c; }
+.bg-soft-green { background: #dcfce7; color: #15803d; }
+.bg-soft-blue { background: #dbeafe; color: #1d4ed8; }
+.bg-soft-purple { background: #ede9fe; color: #6d28d9; }
+.bg-soft-red { background: #fee2e2; color: #b91c1c; }
+
+.btn-accent {
+    background: var(--gf-accent);
+    border-color: var(--gf-accent);
+    color: #fff;
+}
+
+.btn-accent:hover, .btn-accent:focus {
+    background: var(--gf-accent-dark);
+    border-color: var(--gf-accent-dark);
+    color: #fff;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #ffedd5;
+    color: #c2410c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: .85rem;
+    flex-shrink: 0;
+}
+
+.avatar-lg {
+    width: 72px;
+    height: 72px;
+    font-size: 1.5rem;
+}
+
+.table > :not(caption) > * > * {
+    padding: .7rem .75rem;
+}
+
+.table thead th {
+    color: #6b7280;
+    font-weight: 600;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    background: #fafafa;
+}
+
+.table a.row-link {
+    color: inherit;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.table a.row-link:hover {
+    color: var(--gf-accent-dark);
+}
+
+/* Status badges */
+.badge-status { font-weight: 600; padding: .4em .65em; }
+.status-ACTIVE, .status-PAID { background: #dcfce7; color: #15803d; }
+.status-UPCOMING { background: #dbeafe; color: #1d4ed8; }
+.status-EXPIRED, .status-UNPAID { background: #fee2e2; color: #b91c1c; }
+.status-PARTIAL { background: #fef3c7; color: #b45309; }
+.status-CANCELLED, .status-INACTIVE { background: #e5e7eb; color: #4b5563; }
+
+.checkin-box {
+    background: linear-gradient(135deg, #111827, #1f2937);
+    color: #fff;
+}
+
+.checkin-box .form-control {
+    font-size: 1.15rem;
+}
+
+/* ---------- Login ---------- */
+.login-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #111827 0%, #1f2937 55%, #7c2d12 100%);
+}
+
+.login-card {
+    max-width: 400px;
+    width: 100%;
+}
+
+/* ---------- Receipt ---------- */
+.receipt {
+    max-width: 520px;
+    margin: 2rem auto;
+    background: #fff;
+    border-radius: 14px;
+    padding: 2rem;
+}
+
+@media print {
+    .no-print { display: none !important; }
+    body { background: #fff; }
+    .receipt { margin: 0; box-shadow: none; }
+}
